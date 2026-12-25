@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caption character counter</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+  textarea { box-sizing: border-box; width: 100%; min-height: 160px; padding: 12px; font: inherit; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  td { padding: 8px 0; border-bottom: 1px solid #8884; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .over { color: #d92d20; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Caption character counter</h1>
+<label for="text">Your caption, title or post</label>
+<textarea id="text" placeholder="Type or paste here"></textarea>
+<p id="size" aria-live="polite"></p>
+<table id="limits"></table>
+<script src="counter.js"></script>
+<script>
+  const input = document.getElementById("text");
+  const size = document.getElementById("size");
+  const table = document.getElementById("limits");
+
+  function draw() {
+    const m = measure(input.value);
+    size.textContent = `${m.characters} characters, ${m.words} words, ${m.hashtags} hashtags, ${m.lines} lines`;
+    table.replaceChildren(...check(input.value).map(({ name, left }) => {
+      const row = document.createElement("tr");
+      row.className = left < 0 ? "over" : "";
+      row.insertCell().textContent = name;
+      row.insertCell().textContent = left < 0 ? `${-left} too many` : `${left} left`;
+      return row;
+    }));
+  }
+
+  input.addEventListener("input", draw);
+  draw();
+</script>
+</body>
+</html>
